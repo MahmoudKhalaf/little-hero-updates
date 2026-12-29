@@ -30,6 +30,11 @@ function pickWords(lines,l){const seen=new Set(),known=[],rest=[],dic=D.w[l];
  for(const s of lines)if(s.trim().split(/\s+/).length<=4)eat(s,false);
  if(known.length+rest.length<3)for(const s of lines)eat(s,true);
  return[...known,...rest].slice(0,24).sort((a,b)=>a[1]-b[1]).map(x=>x[0])}
+/* سطور ورقة رياضيات: الفراغ الكبير داخل السطر يصبح علامة جدولة، حتى لا تختلط المسائل المتجاورة */
+async function pdfRows(b){const d=await openPdf(b),out=[];try{for(let i=1;i<=Math.min(8,d.numPages);i++){const c=await(await d.getPage(i)).getTextContent(),R=[];for(const t of c.items){if(!t.str?.trim())continue;const y=t.transform[5],h=t.height||10,r=R.find(r=>Math.abs(r.y-y)<Math.max(3,h*.45)),o={x:t.transform[4],e:t.transform[4]+t.width,s:t.str.trim(),h};if(r)r.a.push(o);else R.push({y,a:[o]})}
+ R.sort((a,b)=>b.y-a.y);for(const r of R){const rtl=r.a.filter(o=>/[\u0621-\u064a]/.test(o.s)).length>r.a.length/2;r.a.sort((a,b)=>rtl?b.x-a.x:a.x-b.x);let s='',e=null;for(const o of r.a){const g=e===null?0:rtl?e-o.e:o.x-e;s+=(e===null?'':g>Math.max(14,o.h*1.3)?'\t':g>o.h*.12?' ':'')+o.s;e=rtl?o.x:o.e}out.push(s)}}}finally{d.destroy()}return out}
+async function mathLines(files,shrink,step){const L=[];for(const[i,f]of files.entries()){step('أقرأ الملف '+(i+1)+' من '+files.length+'...');const pdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);let a=null;if(pdf){try{a=await pdfRows(f)}catch(e){if(e?.name==='PasswordException')throw{code:'locked'}}if(!a||(a.join('').match(/\d/g)||[]).length<4)a=null}
+ if(!a){if(!N)throw{code:'scan'};step(pdf?'الملف مصوّر، أقرأ الصفحات على الجهاز...':'أقرأ الصورة على الجهاز...');a=await job('ocr',await b64(pdf?f:await shrink(f)),pdf);L.img=true}L.push(...a)}return L}
 async function read(l,picked,shrink,step){const lines=[];
  for(const[i,f]of picked.entries()){step('أقرأ الملف '+(i+1)+' من '+picked.length+'...');const pdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);let a=[];
   if(pdf){try{a=await pdfLines(f)}catch(e){if(e?.name==='PasswordException')throw{code:'locked'}}if(a.join('').replace(/[^\p{Script=Latin}]/gu,'').length<6)a=null}
@@ -54,7 +59,7 @@ async function voice(text,l,again,wav){const w=strip(text.trim(),l).toLowerCase(
 const cr=()=>{try{return JSON.parse(localStorage.getItem('hero.credits'))||{}}catch{return{}}};
 const credit=(k,r)=>{const c=cr();if(r)c[k]=[r.file,r.by,r.lic];else delete c[k];try{localStorage.setItem('hero.credits',JSON.stringify(c))}catch{}};
 const hits=(ws,l)=>ws.filter(w=>D.w[l][w.toLowerCase()]).length;
-window.HeroLocal={hits,read,mean,emoji,quick,voice,files,openPdf,credits:cr,b64,blob,
+window.HeroLocal={hits,read,mathLines,mean,emoji,quick,voice,files,openPdf,credits:cr,b64,blob,
  UL:{ar:'العربية',en:'English',fr:'Français',ur:'اردو',hi:'हिन्दी',bn:'বাংলা',tr:'Türkçe',fa:'فارسی',id:'Bahasa Indonesia',es:'Español',de:'Deutsch',it:'Italiano',pt:'Português',ru:'Русский',fil:'Filipino',zh:'中文'},
  _pick:pickWords};
 })();
