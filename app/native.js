@@ -1,5 +1,5 @@
 /* نسخة الويب (آيفون وآيباد وأي متصفح): نفس وظائف نسخة الكمبيوتر داخل المتصفح */
-(()=>{const VER=59,def=(o,k,v)=>Object.defineProperty(o,k,{value:v,configurable:true,writable:true});document.documentElement.classList.add('web');
+(()=>{const VER=60,def=(o,k,v)=>Object.defineProperty(o,k,{value:v,configurable:true,writable:true});document.documentElement.classList.add('web');
 /* landing: كمبيوتر أو أندرويد بلا حساب هنا: صفحة تنزيل البرنامج الأصلي. ?web=1 يفتح نسخة المتصفح */
 try{const w=/[?&]web=1/.test(location.search);if(w)sessionStorage.setItem('web',1);if(!w&&!sessionStorage.getItem('web')&&/android|windows/i.test(navigator.userAgent)&&/github\.io$/.test(location.hostname)&&!matchMedia('(display-mode: standalone)').matches&&!JSON.parse(localStorage.getItem('hero.sound')||'{}').role)location.replace('../')}catch{}
 if(!CSS.supports('color','light-dark(red,blue)'))document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('style').forEach(e=>{e.textContent=e.textContent.replace(/light-dark\(([^,()]+),[^()]+\)/g,'$1')}));
