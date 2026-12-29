@@ -31,5 +31,7 @@ window.HeroCloud={on:!!(C.url&&C.key),get s(){return s},mini,anon2:async()=>pack
  upsert:(t,row,on)=>api('/rest/v1/'+t+'?on_conflict='+on,{json:row,headers:{Prefer:'resolution=merge-duplicates,return=minimal'}}),
  del:(t,q)=>api('/rest/v1/'+t+'?'+q,{method:'DELETE'}),
  put:(p,b,type)=>api('/storage/v1/object/sheets/'+p,{body:b,headers:{'Content-Type':type}}),
+ pub:(n,j)=>api('/storage/v1/object/updates/'+n,{json:j,headers:{'x-upsert':'true','cache-control':'max-age=60'}}),
+ pubGet:async n=>{const r=await fetch(C.url+'/storage/v1/object/public/updates/'+n+'?t='+Date.now(),{cache:'no-store'});return r.ok?r.json():null},
  wipe:a=>api('/storage/v1/object/sheets',{method:'DELETE',json:{prefixes:a}}),
  file:p=>api('/storage/v1/object/authenticated/sheets/'+p,{blob:true})}})();
