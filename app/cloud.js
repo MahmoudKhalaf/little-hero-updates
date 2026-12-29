@@ -21,6 +21,9 @@ window.HeroCloud={on:!!(C.url&&C.key),get s(){return s},mini,anon2:async()=>pack
  newAnon:async()=>{const c={s:sess(await net('/auth/v1/signup',{json:{data:{}}})),rf:null};return{...of(c),get s(){return c.s}}},
  signUp:async(email,password)=>{const j=await net('/auth/v1/signup',{json:{email,password}});if(!j?.access_token){const u=j?.user||j;throw{code:Array.isArray(u?.identities)&&!u.identities.length?'user_already_exists':'confirm'}}return keep(j)},
  resend:email=>net('/auth/v1/resend',{json:{type:'signup',email}}),
+ setPw:p=>api('/auth/v1/user',{method:'PUT',json:{password:p}}),
+ /* تأكد من كلمة السر بدون تغيير الجلسة المفتوحة */
+ check:async(email,password)=>{const j=await net('/auth/v1/token?grant_type=password',{json:{email,password}});net('/auth/v1/logout?scope=local',{method:'POST'},j.access_token).catch(()=>{});return j.user.id},
  signIn:async(email,password)=>keep(await net('/auth/v1/token?grant_type=password',{json:{email,password}})),
  anon:async()=>keep(await net('/auth/v1/signup',{json:{data:{}}})),
  out:async()=>{const t=s?.at;save(null);if(t)await net('/auth/v1/logout?scope=local',{method:'POST'},t).catch(()=>{})},
