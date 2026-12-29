@@ -1,5 +1,5 @@
 /* نسخة الويب (آيفون وآيباد وأي متصفح): نفس وظائف نسخة الكمبيوتر داخل المتصفح */
-(()=>{const VER=44,def=(o,k,v)=>Object.defineProperty(o,k,{value:v,configurable:true,writable:true});document.documentElement.classList.add('web');
+(()=>{const VER=45,def=(o,k,v)=>Object.defineProperty(o,k,{value:v,configurable:true,writable:true});document.documentElement.classList.add('web');
 if(!CSS.supports('color','light-dark(red,blue)'))document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('style').forEach(e=>{e.textContent=e.textContent.replace(/light-dark\(([^,()]+),[^()]+\)/g,'$1')}));
 /* آيفون لا يسمح بالصوت قبل أول لمسة: نشغّل صمتًا على المشغّل نفسه عند أول لمسة */
 const Au=window.Audio,made=[];window.Audio=function(...a){const x=new Au(...a);made.push(x);return x};window.Audio.prototype=Au.prototype;
