@@ -1,6 +1,8 @@
 /* الاتصال بالحسابات: دخول، دوال، جداول، ملفات */
 (()=>{const C=window.HERO_CLOUD||{},K='hero.cloud';let s=null;try{s=JSON.parse(localStorage.getItem(K))}catch{}
 const save=x=>{s=x;try{x?localStorage.setItem(K,JSON.stringify(x)):localStorage.removeItem(K)}catch{}};
+/* صفحة الرجوع بعد فتح لينك التأكيد: من غيرها يرجع لأصل الدومين (404) */
+const BACK='?redirect_to='+encodeURIComponent('https://mahmoudkhalaf.github.io/little-hero-updates/');
 const net=async(path,o={},tok)=>{const h={apikey:C.key,...(o.headers||{})};if(tok)h.Authorization='Bearer '+tok;if(o.json!==undefined){h['Content-Type']='application/json';o.body=JSON.stringify(o.json)}
  let r;try{r=await fetch(C.url+path,{method:o.method||(o.body!==undefined?'POST':'GET'),headers:h,body:o.body})}catch{throw{code:'offline'}}
  if(o.blob&&r.ok)return r.blob();const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch{}
@@ -19,8 +21,8 @@ const mini=(me,keep2)=>{let rf=null;const tok=async()=>{if(Date.now()<me.exp-600
 window.HeroCloud={on:!!(C.url&&C.key),get s(){return s},mini,anon2:async()=>pack(await net('/auth/v1/signup',{json:{data:{}}})),adopt:x=>save(x),
  extras:()=>Object.keys(ex),as:id=>of(extra(id)),addExtra:(id,x)=>{extra(id).s=x},dropExtra:async id=>{const t=ex[id]?.at;extra(id).s=null;if(t)await net('/auth/v1/logout?scope=local',{method:'POST'},t).catch(()=>{})},promote:id=>{const x=ex[id];if(!x)return false;extra(id).s=null;save(x);return true},
  newAnon:async()=>{const c={s:sess(await net('/auth/v1/signup',{json:{data:{}}})),rf:null};return{...of(c),get s(){return c.s}}},
- signUp:async(email,password)=>{const j=await net('/auth/v1/signup',{json:{email,password}});if(!j?.access_token){const u=j?.user||j;throw{code:Array.isArray(u?.identities)&&!u.identities.length?'user_already_exists':'confirm'}}return keep(j)},
- resend:email=>net('/auth/v1/resend',{json:{type:'signup',email}}),
+ signUp:async(email,password)=>{const j=await net('/auth/v1/signup'+BACK,{json:{email,password}});if(!j?.access_token){const u=j?.user||j;throw{code:Array.isArray(u?.identities)&&!u.identities.length?'user_already_exists':'confirm'}}return keep(j)},
+ resend:email=>net('/auth/v1/resend'+BACK,{json:{type:'signup',email}}),
  setPw:p=>api('/auth/v1/user',{method:'PUT',json:{password:p}}),
  /* تأكد من كلمة السر بدون تغيير الجلسة المفتوحة */
  check:async(email,password)=>{const j=await net('/auth/v1/token?grant_type=password',{json:{email,password}});net('/auth/v1/logout?scope=local',{method:'POST'},j.access_token).catch(()=>{});return j.user.id},
