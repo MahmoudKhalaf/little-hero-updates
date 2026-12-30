@@ -72,8 +72,8 @@ async function read(l,picked,shrink,step){const lines=[];
   lines.push(...a)}
  return pickWords(lines,l)}
 /* المعنى بلغة المستخدم */
-const emoji=(w,l)=>D.w[l][w.toLowerCase()]?.[0]||'';
-const quick=(w,l,u)=>{w=w.toLowerCase();if(u===l)return w;if(u==='ar'&&D.ar[l][w])return D.ar[l][w];const e=D.w[l][w];return e&&e[1]?(D.n[u]?.[e[0]]||''):''};
+const emoji=(w,l)=>D.w[l]?.[w.toLowerCase()]?.[0]||'';
+const quick=(w,l,u)=>{w=w.toLowerCase();if(u===l)return w;if(u==='ar'&&D.ar[l]?.[w])return D.ar[l][w];const e=D.w[l]?.[w];return e&&e[1]?(D.n[u]?.[e[0]]||''):''};
 async function mean(ws,l,u){const o={},miss=[];for(const w of ws){const q=quick(w,l,u);if(q)o[w]=q;else miss.push(w)}
  if(miss.length&&N&&l!==u)try{const r=await job('translate',l,u==='fil'?'tl':u,JSON.stringify(miss));miss.forEach((w,i)=>{if(r[i])o[w]=r[i]})}catch{}
  return o}
