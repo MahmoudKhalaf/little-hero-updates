@@ -36,4 +36,5 @@ window.HeroCloud={on:!!(C.url&&C.key),get s(){return s},mini,anon2:async()=>pack
  pub:(n,j)=>api('/storage/v1/object/updates/'+n,{json:j,headers:{'x-upsert':'true','cache-control':'max-age=60'}}),
  pubGet:async n=>{const r=await fetch(C.url+'/storage/v1/object/public/updates/'+n+'?t='+Date.now(),{cache:'no-store'});return r.ok?r.json():null},
  wipe:a=>api('/storage/v1/object/sheets',{method:'DELETE',json:{prefixes:a}}),
+ dl:p=>api('/storage/v1/object/authenticated/deliver/'+p,{blob:true}),
  file:p=>api('/storage/v1/object/authenticated/sheets/'+p,{blob:true})}})();
